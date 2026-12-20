@@ -7,11 +7,20 @@ export async function uploadIcs(
   ics: string
 ) {
   if (!this.calendars[subgroup]) {
+    console.warn("⚠️ No calendar for group", subgroup);
     return;
   }
-  await this.client.createCalendarObject({
+  const response = await this.client.createCalendarObject({
     calendar: this.calendars[subgroup],
     filename: `${startDate.toISOString()}@${subgroup}.ics`,
     iCalString: ics,
   });
+  if (!response.ok) {
+    console.error(
+      "‼️ Calendar backend returned",
+      response.status,
+      response.statusText
+    );
+    console.debug(await response.text());
+  }
 }
