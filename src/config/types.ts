@@ -6,6 +6,7 @@ export default interface Config extends Record<string, any> {
   calendarsByGroups: Record<string, string>;
   calendarAuth: Parameters<typeof createDAVClient>[0];
   requestForWeeks: number;
+  chunkSize?: number;
 
   refreshToken: string;
   accessToken: string;

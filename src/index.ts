@@ -121,11 +121,24 @@ async function main() {
         console.debug(`⏭️ Skipping subgroup ${subgroup}`);
         continue;
       }
-      const events = groupedEvents.get(subgroup);
-      const ics = massApiEventToIcs(events ?? []);
+      const events = groupedEvents.get(subgroup) ?? [];
+      const chunkSize = config.chunkSize ?? events.length + 1;
+      for (
+        let chunkNumber = 0;
+        chunkNumber < events.length / chunkSize;
+        chunkNumber += 1
+      ) {
+        const chunk = events.slice(
+          chunkNumber * chunkSize,
+          (chunkNumber + 1) * chunkSize
+        );
+        const ics = massApiEventToIcs(chunk ?? []);
 
-      console.debug(`💾 Writing subgroup ${subgroup} to calendar`);
-      await calendarManager.uploadIcs(subgroup, start, ics);
+        console.debug(
+          `💾 Writing subgroup ${subgroup} to calendar, chunk ${chunkNumber}`
+        );
+        await calendarManager.uploadIcs(subgroup, start, ics);
+      }
       console.debug(`💾 Written`);
     }
   }
